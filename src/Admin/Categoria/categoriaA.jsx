@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button';
 import './categoriaA.css';
+import { obtenerUsuario } from '../../roles';
 
 export default function CategoriasAdmin() {
   const [categorias, setCategorias] = useState([]);
@@ -17,6 +18,10 @@ export default function CategoriasAdmin() {
     reabrirFormulario: false,
   });
   const [categoriaAEliminar, setCategoriaAEliminar] = useState(null);
+
+  //solo el admin puede crear, editar y eliminar
+  const esEditor = obtenerUsuario()?.rol === 'admin';
+  const columnas = esEditor ? 5 : 3;
 
   const url_categoria = '/api/v1/categorias';
 
@@ -157,14 +162,18 @@ export default function CategoriasAdmin() {
                 <th scope="col">#</th>
                 <th scope="col">Código</th>
                 <th scope="col">Nombre de la Categoría</th>
-                <th scope="col"></th>
-                <th scope="col"></th>
+                {esEditor && (
+                  <>
+                    <th scope="col"></th>
+                    <th scope="col"></th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody>
               {cargando ? (
                 <tr>
-                  <td colSpan="5" className="text-center">Cargando categorías...</td>
+                  <td colSpan={columnas} className="text-center">Cargando categorías...</td>
                 </tr>
               ) : categorias.length > 0 ? (
                 categorias.map((cat, index) => (
@@ -172,21 +181,27 @@ export default function CategoriasAdmin() {
                     <th scope="row">{index + 1}</th>
                     <td>{cat.codigo}</td>
                     <td>{cat.nombre}</td>
-                    <td><button className="btn button-editar-categoria" onClick={() => abrirEditar(cat)}>Editar</button></td>
-                    <td><button className="btn button-eliminar-categoria" onClick={() => handleEliminar(cat)}>Eliminar</button></td>
+                    {esEditor && (
+                      <>
+                        <td><button className="btn button-editar-categoria" onClick={() => abrirEditar(cat)}>Editar</button></td>
+                        <td><button className="btn button-eliminar-categoria" onClick={() => handleEliminar(cat)}>Eliminar</button></td>
+                      </>
+                    )}
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan="5" className="text-center">No hay categorías registradas</td>
+                  <td colSpan={columnas} className="text-center">No hay categorías registradas</td>
                 </tr>
               )}
             </tbody>
           </table>
 
-          <button className="btn button-nuevo-categoria" onClick={abrirCrear}>
-            Agregar categoría
-          </button>
+          {esEditor && (
+            <button className="btn button-nuevo-categoria" onClick={abrirCrear}>
+              Agregar categoría
+            </button>
+          )}
 
           <dialog id="cuadro-ingreso-categorias" onClose={limpiarFormulario}>
             <form className="cuadro-registro" onSubmit={handleSubmit}>

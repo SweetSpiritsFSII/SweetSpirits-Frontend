@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import Card from 'react-bootstrap/Card';
+import Button from 'react-bootstrap/Button';
 import './blog.css'
+import { BsChevronLeft } from "react-icons/bs";
 
 const url_blog = "/api/v1/blogs";
 
-export default function detallesBlog() {
+export default function DetallesBlog() {
   const {codigo_blog} = useParams();
-  console.log("codigo_blog:", codigo_blog);
   const [blog, setBlog] = useState(null);
   const [cargando, setCargando] = useState(true);
 
@@ -28,16 +29,30 @@ export default function detallesBlog() {
     cargarBlog();
   }, [codigo_blog]);
 
+  const botonVolver = (
+    <div className="contenedor-volver">
+      <Button as={Link} to="/blogs" className="boton_volver_blog">
+        <BsChevronLeft className="me-1" />Volver
+      </Button>
+    </div>
+  );
+
   if (cargando) {
-    return <div>Cargando blogs...</div>;
+    return <div>Cargando blog...</div>;
   }
 
   if (!blog) {
-    return <div>No se encontró el blog</div>;
+    return (
+      <div>
+        <div>No se encontró el blog</div>
+        {botonVolver}
+      </div>
+    );
   }
 
   return (
     <div>
+      {botonVolver}
       <div>
         <Card className="separacion-titulo-parrafo">
           <Card.Img src={blog.imagen} className="tamano-imagen-blog-detalle" />

@@ -3,6 +3,7 @@ import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button';
 import './registroProductos.css';
 import BotonExcel, { FORMATO_PESOS } from '../BotonExcel/BotonExcel';
+import { obtenerUsuario } from '../../roles';
 
 const CAMPO_ARCHIVO = 'imagen';
 
@@ -37,6 +38,10 @@ export default function ProductosAdmin() {
 
   const dialogRef = useRef(null);
   const inputArchivoRef = useRef(null);
+
+  //solo el admin puede crear, editar y eliminar
+  const esEditor = obtenerUsuario()?.rol === 'admin';
+  const columnas = esEditor ? 12 : 10;
 
   const url_producto = '/api/v1/productos';
   const url_categoria = '/api/v1/categorias';
@@ -243,7 +248,6 @@ export default function ProductosAdmin() {
         p.nombreCategoria,
         p.stock,
         p.precio,
-        //una imagen en base64 supera el máximo de texto de una celda
         p.imagenUrl?.startsWith('data:') ? 'Imagen incrustada' : p.imagenUrl,
         p.enOferta ? 'SÍ' : 'NO',
         p.porcOferta
@@ -258,9 +262,11 @@ export default function ProductosAdmin() {
         <div className="p-4">
           {/*botones sobre la tabla*/}
           <div className="d-flex flex-wrap justify-content-end gap-2 mb-3">
-            <button className="btn btn-success button-nuevo-producto" id="ventana-ingreso-productos" onClick={abrirAgregar}>
-              Agregar producto
-            </button>
+            {esEditor && (
+              <button className="btn btn-success button-nuevo-producto" id="ventana-ingreso-productos" onClick={abrirAgregar}>
+                Agregar producto
+              </button>
+            )}
 
             <BotonExcel
               nombreArchivo="productos"
@@ -282,14 +288,18 @@ export default function ProductosAdmin() {
                 <th scope="col">Imagen</th>
                 <th scope="col">¿en oferta?</th>
                 <th scope="col">%</th>
-                <th scope="col"></th>
-                <th scope="col"></th>
+                {esEditor && (
+                  <>
+                    <th scope="col"></th>
+                    <th scope="col"></th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody id="table-products">
               {cargando ? (
                 <tr>
-                  <td colSpan="12" className="text-center">Cargando productos...</td>
+                  <td colSpan={columnas} className="text-center">Cargando productos...</td>
                 </tr>
               ) : productos.length > 0 ? (
                 productos.map((prod, index) => (
@@ -310,21 +320,25 @@ export default function ProductosAdmin() {
                     </td>
                     <td>{prod.enOferta ? 'SÍ' : 'NO'}</td>
                     <td>{prod.porcOferta}</td>
-                    <td>
-                      <button className="btn button-editar-producto" onClick={() => prepararEdicion(prod)}>
-                        Editar
-                      </button>
-                    </td>
-                    <td>
-                      <button className="btn button-eliminar-producto" onClick={() => handleEliminar(prod)}>
-                        Eliminar
-                      </button>
-                    </td>
+                    {esEditor && (
+                      <>
+                        <td>
+                          <button className="btn button-editar-producto" onClick={() => prepararEdicion(prod)}>
+                            Editar
+                          </button>
+                        </td>
+                        <td>
+                          <button className="btn button-eliminar-producto" onClick={() => handleEliminar(prod)}>
+                            Eliminar
+                          </button>
+                        </td>
+                      </>
+                    )}
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan="12" className="text-center">No hay productos registrados</td>
+                  <td colSpan={columnas} className="text-center">No hay productos registrados</td>
                 </tr>
               )}
             </tbody>

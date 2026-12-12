@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useEffect, useState, useContext } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import Modal from 'react-bootstrap/Modal';
+import Button from 'react-bootstrap/Button';
+import { CarritoContext } from '../Carrito/Carrito';
 import '../Productos/productos.css';
 
 const formatoPrecio = (precio) =>
@@ -15,6 +18,9 @@ export default function CategoriasTienda() {
   const [nombreCategoria, setNombreCategoria] = useState('');
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [modal, setModal] = useState(null);
+  const { agregarProducto } = useContext(CarritoContext);
+  const navigate = useNavigate();
 
   useEffect(() => {
     let cancelado = false;
@@ -59,6 +65,24 @@ export default function CategoriasTienda() {
       cancelado = true;
     };
   }, [id]);
+
+  const agregarClick = (prod) => {
+    if (!prod.stock || prod.stock <= 0) {
+      setModal({ tipo: 'sin-stock', producto: prod });
+      return;
+    }
+
+    agregarProducto({
+      id: prod.codigo,
+      nombre: prod.nombre,
+      precio: prod.precioFinal,
+      imagen: prod.imagenUrl,
+      stock: prod.stock
+    });
+    setModal({ tipo: 'agregado', producto: prod });
+  };
+
+  const cerrarModal = () => setModal(null);
 
   if (cargando) {
     return <div className="text-center p-5">Cargando productos...</div>;
@@ -115,10 +139,70 @@ export default function CategoriasTienda() {
                   </div>
                 </Link>
               </div>
+
+              <button
+                type="button"
+                className="btn btn-agregar-catalogo mt-3"
+                onClick={() => agregarClick(prod)}
+              >
+                Agregar al carrito
+              </button>
             </article>
           </div>
         ))}
       </div>
+
+      {/* Modal: producto agregado / sin stock */}
+      <Modal show={!!modal} onHide={cerrarModal} centered dialogClassName="modal-producto">
+        {modal?.tipo === 'sin-stock' ? (
+          <>
+            <Modal.Header closeButton>
+              <Modal.Title>Sin stock</Modal.Title>
+            </Modal.Header>
+            <Modal.Body className="d-flex align-items-center gap-3">
+              <img
+                src={modal.producto.imagenUrl}
+                alt={modal.producto.nombre}
+                style={{ width: '70px', height: '70px', objectFit: 'contain' }}
+              />
+              <div>
+                <p className="fw-semibold mb-1">{modal.producto.nombre}</p>
+                <p className="mb-0">Este producto no tiene stock disponible.</p>
+              </div>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="link" className="btn-ir" onClick={cerrarModal}>
+                Entendido
+              </Button>
+            </Modal.Footer>
+          </>
+        ) : modal?.tipo === 'agregado' ? (
+          <>
+            <Modal.Header closeButton>
+              <Modal.Title>¡Producto añadido!</Modal.Title>
+            </Modal.Header>
+            <Modal.Body className="d-flex align-items-center gap-3">
+              <img
+                src={modal.producto.imagenUrl}
+                alt={modal.producto.nombre}
+                style={{ width: '70px', height: '70px', objectFit: 'contain' }}
+              />
+              <div>
+                <p className="fw-semibold mb-1">{modal.producto.nombre}</p>
+                <p className="mb-0">{formatoPrecio(modal.producto.precioFinal)}</p>
+              </div>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="link" className="btn-seguir" onClick={cerrarModal}>
+                Seguir comprando
+              </Button>
+              <Button variant="link" className="btn-ir" onClick={() => navigate('/carrito')}>
+                Ir al carrito
+              </Button>
+            </Modal.Footer>
+          </>
+        ) : null}
+      </Modal>
     </main>
   );
 }
