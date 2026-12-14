@@ -27,7 +27,7 @@ describe("Vista Dashboard - carga del total de usuarios y tarjetas", () => {
     renderizar();
 
     expect(await screen.findByText("42")).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith("/api/usuarios/count");
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/usuarios/count");
   });
 
   it("muestra las dos tarjetas de metricas con sus titulos", async () => {

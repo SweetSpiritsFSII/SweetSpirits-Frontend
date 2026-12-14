@@ -9,25 +9,25 @@ it('muestra los productos en oferta traídos del servidor', async () => {
       productos: [
         {
           id_producto: 1,
-          codigo: 'VIN-0029',
-          nombre: 'Love is a long road',
-          imagen_url: 'tom_petty.png',
+          codigo: 'PR-012',
+          nombre: 'Torta de Lucuma',
+          imagen_url: 'lucuma_torta.png',
           stock: 10,
-          precio: 20000,
+          precio: 9000,
           en_oferta: 1,
-          porc_oferta: 25,
-          precio_final: 15000,
+          porc_oferta: 10,
+          precio_final: 8100,
         },
         {
           id_producto: 2,
-          codigo: 'VIN-0030',
-          nombre: 'Back In Black',
-          imagen_url: 'acdc.png',
-          stock: 7,
-          precio: 30000,
+          codigo: 'PR-005',
+          nombre: 'Torta de milhojas',
+          imagen_url: 'milhojas_torta.png',
+          stock: 4,
+          precio: 18000,
           en_oferta: 0,
           porc_oferta: 0,
-          precio_final: 30000,
+          precio_final: 18000,
         },
       ],
     }),
@@ -41,16 +41,14 @@ it('muestra los productos en oferta traídos del servidor', async () => {
 
   expect(screen.getByText('Cargando catálogo...')).toBeInTheDocument();
 
-  expect(await screen.findByText('Love is a long road')).toBeInTheDocument();
-  expect(screen.getByText('Back In Black')).toBeInTheDocument();
+  expect(await screen.findByText('Torta de Lucuma')).toBeInTheDocument();
+  expect(screen.getByText('Torta de milhojas')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Ofertas' })).toBeInTheDocument();
-  expect(fetch).toHaveBeenCalledWith('/api/productos/ofertas');
+  expect(fetch).toHaveBeenCalledWith('/api/v1/productos/ofertas');
 
-  expect(screen.getByText(`$${(2000).toLocaleString('es-CL')}`)).toBeInTheDocument();
-  expect(screen.getByText(`$${(1500).toLocaleString('es-CL')}`)).toBeInTheDocument();
-
-  expect(screen.getByText(`$${(3000).toLocaleString('es-CL')}`)).toBeInTheDocument();
+  expect(screen.getByText(`$${(9000).toLocaleString('es-CL')}`)).toBeInTheDocument();
+  expect(screen.getByText(`$${(18000).toLocaleString('es-CL')}`)).toBeInTheDocument();
 
   expect(screen.getByText('Stock: 10')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /Love is a long road/ })).toHaveAttribute('href', '/producto/VIN-0029');
+  expect(screen.getByRole('link', { name: /Torta de Lucuma/ })).toHaveAttribute('href', '/producto/PR-012');
 });

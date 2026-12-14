@@ -11,11 +11,11 @@ it('muestra los productos de la categoría seleccionada', async () => {
       productos: [
         {
           id_producto: 1,
-          codigo: 'VIN-0019',
-          nombre: 'Dont tread on me',
-          descripcion: 'Clasico de Metallica',
-          precio: 56000,
-          imagen_url: 'https://enlace.com/dtom.jpg',
+          codigo: 'PR-068',
+          nombre: 'Torta de frutilla',
+          descripcion: 'Fresco postre de frutillas silvestres',
+          precio: 12000,
+          imagen_url: 'https://stock.com/torta1.jpg',
         },
       ],
     }),
@@ -29,14 +29,14 @@ it('muestra los productos de la categoría seleccionada', async () => {
 
   expect(screen.getByText('Cargando productos...')).toBeInTheDocument();
 
-  expect(await screen.findByText('Dont tread on me')).toBeInTheDocument();
-  expect(screen.getByText('Clasico de Metallica')).toBeInTheDocument();
+  expect(await screen.findByText('Torta de frutilla')).toBeInTheDocument();
+  expect(screen.getByText('Fresco postre de frutillas silvestres')).toBeInTheDocument();
 
-  expect(fetch).toHaveBeenCalledWith('/api/productos');
+  expect(fetch).toHaveBeenCalledWith('/api/v1/productos');
 
-  expect(screen.getByRole('link', { name: /Dont tread on me/i })).toHaveAttribute('href', '/producto/VIN-0019');
+  expect(screen.getByRole('link', { name: /Torta de frutilla/i })).toHaveAttribute('href', '/producto/PR-068');
 
-  const precioFormateado = (56000).toLocaleString('es-CL', {
+  const precioFormateado = (12000).toLocaleString('es-CL', {
     style: 'currency',
     currency: 'CLP',
     maximumFractionDigits: 0,

@@ -3,11 +3,11 @@ import { render, screen, waitFor } from "@testing-library/react";
 import Reportes from "../Admin/Reportes/reportes";
 
 const productosMock = [
-  { id_producto: 1, nombre: "Disco Agotado", stock: 0, precio: 12990 },
-  { id_producto: 2, nombre: "Disco Bajo", stock: 3, precio: 15990 },
-  { id_producto: 3, nombre: "Disco Limite", stock: 6, precio: 18990 },
-  { id_producto: 4, nombre: "Disco Normal", stock: 7, precio: 21990 },
-  { id_producto: 5, nombre: "Disco Abundante", stock: 20, precio: 9990 },
+  { id_producto: 1, nombre: "Torta Agotado", stock: 0, precio: 12990 },
+  { id_producto: 2, nombre: "Torta Bajo", stock: 3, precio: 15990 },
+  { id_producto: 3, nombre: "Torta Limite", stock: 6, precio: 18990 },
+  { id_producto: 4, nombre: "Torta Normal", stock: 7, precio: 21990 },
+  { id_producto: 5, nombre: "Torta Abundante", stock: 20, precio: 9990 },
 ];
 
 const crearFetch = (body) =>
@@ -25,15 +25,15 @@ describe("Vista Reportes - productos criticos", () => {
 
     render(<Reportes />);
 
-    expect(await screen.findByText("Disco Agotado")).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith("/api/productos");
-    expect(screen.getByText("Disco Bajo")).toBeInTheDocument();
-    expect(screen.getByText("Disco Limite")).toBeInTheDocument();
+    expect(await screen.findByText("Torta Agotada")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/productos");
+    expect(screen.getByText("Torta Bajo")).toBeInTheDocument();
+    expect(screen.getByText("Torta Limite")).toBeInTheDocument();
     expect(screen.getByText("0 un.")).toBeInTheDocument();
     expect(screen.getByText("3 un.")).toBeInTheDocument();
     expect(screen.getByText("6 un.")).toBeInTheDocument();
-    expect(screen.queryByText("Disco Normal")).not.toBeInTheDocument();
-    expect(screen.queryByText("Disco Abundante")).not.toBeInTheDocument();
+    expect(screen.queryByText("Torta Normal")).not.toBeInTheDocument();
+    expect(screen.queryByText("Torta Abundante")).not.toBeInTheDocument();
   });
 
   it("muestra el precio con separador de miles chileno, o $0 si no tiene precio", async () => {
@@ -75,8 +75,8 @@ describe("Vista Reportes - productos criticos", () => {
       crearFetch({
         ok: true,
         productos: [
-          { id_producto: 1, nombre: "Disco A", stock: 50, precio: 10000 },
-          { id_producto: 2, nombre: "Disco B", stock: 60, precio: 12000 },
+          { id_producto: 1, nombre: "Torta A", stock: 50, precio: 10000 },
+          { id_producto: 2, nombre: "Torta B", stock: 60, precio: 12000 },
         ],
       })
     );
@@ -86,8 +86,8 @@ describe("Vista Reportes - productos criticos", () => {
     expect(
       await screen.findByText("No hay productos con stock crítico en este momento.")
     ).toBeInTheDocument();
-    expect(screen.queryByText("Disco A")).not.toBeInTheDocument();
-    expect(screen.queryByText("Disco B")).not.toBeInTheDocument();
+    expect(screen.queryByText("Torta A")).not.toBeInTheDocument();
+    expect(screen.queryByText("Torta B")).not.toBeInTheDocument();
   });
 
   it("muestra el mensaje de lista vacía si el backend responde ok: false", async () => {

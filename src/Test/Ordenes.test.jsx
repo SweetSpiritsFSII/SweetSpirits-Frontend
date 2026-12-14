@@ -6,7 +6,7 @@ vi.mock('html2pdf.js', () => ({ default: vi.fn() }));
 
 it('Historial de órdenes desde el servidor', async () => {
   global.fetch = vi.fn((url) => {
-    if (url === '/api/compras') {
+    if (url === '/api/v1/compras') {
       return Promise.resolve({
         json: async () => ({
           ok: true,
@@ -24,7 +24,7 @@ it('Historial de órdenes desde el servidor', async () => {
         }),
       });
     }
-    if (url === '/api/usuarios') {
+    if (url === '/api/v1/usuarios') {
       return Promise.resolve({
         json: async () => ({
           ok: true,

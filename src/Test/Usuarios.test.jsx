@@ -82,7 +82,7 @@ describe("Vista Usuarios - funcion eliminarUsuario", () => {
     await user.click(screen.getByRole("button", { name: "Aceptar" }));
 
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith("/api/usuarios/1", {
+      expect(fetchMock).toHaveBeenCalledWith("/api/v1/usuarios/1", {
         method: "DELETE",
       });
       expect(screen.queryByText("Ana")).not.toBeInTheDocument();
@@ -129,7 +129,7 @@ describe("Vista Usuarios - funcion eliminarUsuario", () => {
 describe("Vista HistorialCompra - calculo de cantidad de productos", () => {
   const crearFetch = (respuestaCompras) =>
     vi.fn((url) => {
-      if (url === "/api/usuarios/5") {
+      if (url === "/api/v1/usuarios/5") {
         return responder({ ok: true, usuario: { id: 5, nombre: "Ana" } });
       }
       return responder(respuestaCompras);

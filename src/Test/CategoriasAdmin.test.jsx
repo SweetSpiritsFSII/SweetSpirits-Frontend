@@ -6,8 +6,8 @@ it('muestra la lista de categorías registradas en la base de datos', async () =
   global.fetch = vi.fn().mockResolvedValueOnce({
     json: async () => ({
       categorias: [
-        { id_categoria: 1, nombre_categoria: 'Pop' },
-        { id_categoria: 2, nombre_categoria: 'Jazz' },
+        { id_categoria: 1, nombre_categoria: 'Tortas' },
+        { id_categoria: 2, nombre_categoria: 'Dulces' },
       ],
     }),
   });
@@ -16,6 +16,6 @@ it('muestra la lista de categorías registradas en la base de datos', async () =
 
   expect(screen.getByText('Categorías')).toBeInTheDocument();
 
-  expect(await screen.findByText('Pop')).toBeInTheDocument();
-  expect(screen.getByText('Jazz')).toBeInTheDocument();
+  expect(await screen.findByText('Tortas')).toBeInTheDocument();
+  expect(screen.getByText('Dulces')).toBeInTheDocument();
 });

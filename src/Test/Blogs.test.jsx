@@ -3,22 +3,22 @@ import { MemoryRouter } from 'react-router-dom';
 import { vi, it, expect } from 'vitest';
 import Blog from '../Tienda/Blog/Blogs';
 
-it('muestra la lista de blogs presentes en la base de datos SQLite', async () => {
+it('muestra la lista de blogs presentes en la base de datos MySQL', async () => {
   global.fetch = vi.fn().mockResolvedValueOnce({
     json: async () => ({
       ok: true,
       blogs: [
         {
           blog_id: 1,
-          titulo: 'El mejor disco de la historia',
-          contenido: 'Aquí se debe presentar información del mejor disco de la historia',
-          imagen_blog: 'data:image/png;base64,AAAA',
+          titulo: 'Torta de 3 leches',
+          contenido: '',
+          imagen_blog: '',
         },
         {
           blog_id: 2,
-          titulo: 'Cuantas veces un solo artista puede permanecer en la cima',
-          contenido: 'Opiniones diversas sobre este tema que es bastante apasionante para los entendidos',
-          imagen_blog: 'data:image/png;base64,BBBB',
+          titulo: 'Torta de piña familiar',
+          contenido: 'Torta a base de piña y merengue para 8 personas.',
+          imagen_blog: '',
         },
       ],
     }),
@@ -32,8 +32,8 @@ it('muestra la lista de blogs presentes en la base de datos SQLite', async () =>
 
   expect(screen.getByText('Cargando blogs...')).toBeInTheDocument();
 
-  expect(await screen.findByText('El mejor disco de la historia')).toBeInTheDocument();
-  expect(screen.getByText('Cuantas veces un solo artista puede permanecer en la cima')).toBeInTheDocument();
+  expect(await screen.findByText('Torta de piña familiar')).toBeInTheDocument();
+  expect(screen.getByText('Torta a base de piña y merengue para 8 personas.')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Blogs' })).toBeInTheDocument();
 
   expect(screen.queryByRole('button', { name: 'Crear Blog' })).not.toBeInTheDocument();

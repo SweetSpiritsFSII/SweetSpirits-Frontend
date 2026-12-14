@@ -28,8 +28,8 @@ const html2pdfMock = vi.hoisted(() => {
 
 vi.mock("html2pdf.js", () => ({ default: html2pdfMock.funcion }));
 
-const responder = (data) =>
-  Promise.resolve({ json: () => Promise.resolve(data) });
+const responder = (data, ok = true) =>
+  Promise.resolve({ ok, json: () => Promise.resolve(data) });
 
 beforeEach(() => {
   navigateMock.mockClear();
@@ -48,13 +48,12 @@ afterEach(() => {
 /*Vista Compras (compras.jsx) - función submit*/
 describe("Vista Compras - función submit", () => {
   const carritoMock = [
-    { id: 1, nombre: "Disco A", imagen: "/img/a.jpg", precio: 15990, cantidad: 2 },
+    { id: 1, nombre: "Pastel de chocolate", imagen: "/img/a.jpg", precio: 11990, cantidad: 5 },
   ];
 
-  const crearFetch = (respuestaCompra) =>
-    vi.fn((url, options) =>
-      options?.method === "POST" ? responder(respuestaCompra) : responder({ ok: false })
-    );
+  beforeEach(()=>{
+    localStorage.setItem("usuario", JSON.stringify({token: "token-prueba"}))
+  })
 
   const renderizar = () =>
     render(
@@ -62,8 +61,8 @@ describe("Vista Compras - función submit", () => {
         <CarritoContext.Provider
           value={{
             carrito: carritoMock,
-            costoTotal: 31980,
-            totalProductos: 2,
+            costoTotal: 59950,
+            totalProductos: 5,
             limpiarCarrito: vi.fn(),
           }}
         >
@@ -73,51 +72,57 @@ describe("Vista Compras - función submit", () => {
     );
 
   const completarFormulario = async (user) => {
-    await user.type(screen.getByPlaceholderText("Correo Electrónico"), "ana@duoc.cl");
-    await user.type(screen.getByPlaceholderText("Nombre"), "Ana");
-    await user.type(screen.getByPlaceholderText("Apellido"), "Pérez");
+    await user.type(screen.getByPlaceholderText("Correo Electrónico"), "manu@duoc.cl");
+    await user.type(screen.getByPlaceholderText("Nombre"), "Manuel");
+    await user.type(screen.getByPlaceholderText("Apellido"), "Salgado");
     await user.type(screen.getByPlaceholderText("Teléfono"), "912345678");
     await user.type(screen.getByPlaceholderText("Calle"), "Av. Siempre Viva 123");
     await user.selectOptions(screen.getByRole("combobox"), "metropolitana");
     await user.type(screen.getByPlaceholderText("Comuna"), "Santiago");
-    await user.click(screen.getByRole("button", { name: "Pagar $31.980" }));
+    await user.click(screen.getByRole("button", { name: "Pagar $59.950" }));
   };
 
-  it("envia los datos, el total y el carrito, y va a /compraExito si la compra es exitosa", async () => {
-    const fetchMock = crearFetch({ ok: true, compra_id: 55 });
+  it("inicia el pago y redirige a WebPay con el token_ws", async () => {
+    const urlWebPay = "https://webpay.prueba/pagar";
+    const fetchMock = vi.fn(() => responder({url: urlWebPay, token: "abc123"}));
     vi.stubGlobal("fetch", fetchMock);
+
+    const submitSpy = vi
+      .spyOn(HTMLFormElement.prototype, "submit")
+      .mockImplementation(() => {});
     const user = userEvent.setup();
 
     renderizar();
     await completarFormulario(user);
 
-    await waitFor(() => {
-      expect(navigateMock).toHaveBeenCalledWith("/compraExito", {
-        state: { compraId: 55 },
-      });
-    });
+    await waitFor(() => expect(submitSpy).toHaveBeenCalledTimes(1));
 
-    const [url, options] = fetchMock.mock.calls.find(
-      ([, opciones]) => opciones?.method === "POST"
-    );
-    expect(url).toBe("/api/compras");
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/v1/compras/webpay/iniciar");
+    expect(options.method).toBe("POST");
+    expect(options.headers.Authorization).toBe("Bearer token-prueba");
+
     const cuerpo = JSON.parse(options.body);
     expect(cuerpo).toMatchObject({
-      correo: "ana@duoc.cl",
-      nombre: "Ana",
+      correo: "manu@duoc.cl",
+      nombre: "Manuel",
       calle: "Av. Siempre Viva 123",
       region: "metropolitana",
       comuna: "Santiago",
-      total: 31980,
+      total: 59950,
     });
-    expect(cuerpo.productos).toEqual(carritoMock);
+    expect(cuerpo.productos).toEqual([
+      {productoId: 1, nombre: "Pastel de chocolate", cantidad: 5, precio: 11990}]);
   });
 
-  it("va a /compraFallo con el id y el error si el servidor rechaza la compra", async () => {
-    vi.stubGlobal(
-      "fetch",
-      crearFetch({ ok: false, compra_id: 77, error: "Pago rechazado" })
-    );
+  const form = document.querySelector(`form[action="${urlWebpay}"]`);
+    expect(form.method).toBe("post");
+    expect(form.querySelector('input[name="token_ws"]').value).toBe("abc123");
+    expect(navigateMock).not.toHaveBeenCalled();
+    form.remove();
+
+  it("va a /compraFallo con el error si no se puede iniciar el pago", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => responder({ error: "Pago rechazado"}, false)));
     const user = userEvent.setup();
 
     renderizar();
@@ -125,7 +130,7 @@ describe("Vista Compras - función submit", () => {
 
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith("/compraFallo", {
-        state: { compraId: 77, errorMsg: "Pago rechazado" },
+        state: { errorMsg: "Pago rechazado" },
       });
     });
   });
@@ -140,15 +145,15 @@ describe("Vista CompraExito - funcion descargarPDF", () => {
         responder({
           ok: true,
           compra: {
-            nombre: "Ana",
-            apellido: "Pérez",
-            correo: "ana@duoc.cl",
+            nombre: "Manuel",
+            apellido: "Salgado",
+            correo: "manu@duoc.cl",
             telefono: "912345678",
             calle: "Av. Siempre Viva 123",
             comuna: "Santiago",
             region: "metropolitana",
-            total: 31980,
-            productos: [{ nombre_producto: "Disco A", precio: 15990, cantidad: 2 }],
+            total: 59950,
+            productos: [{ nombre_producto: "Pastel de chocolate", precio: 11990, cantidad: 5 }],
           },
         })
       )

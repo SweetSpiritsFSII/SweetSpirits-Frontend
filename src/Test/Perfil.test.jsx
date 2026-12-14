@@ -169,7 +169,7 @@ describe("Vista CambiarPsswd - handleChange y handleCambiarClave", () => {
     ).toBeInTheDocument();
 
     const [url, options] = fetchMock.mock.calls[0];
-    expect(url).toBe("/api/usuarios/9/cambiar-clave");
+    expect(url).toBe("/api/v1/usuarios/9/cambiar-clave");
     expect(options.method).toBe("PUT");
     expect(JSON.parse(options.body)).toEqual({
       contrasenaActual: "vieja123",

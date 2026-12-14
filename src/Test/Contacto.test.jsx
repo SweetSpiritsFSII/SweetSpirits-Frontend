@@ -65,7 +65,7 @@ describe("Vista Contacto - handleChange y handleSubmit", () => {
     expect(alerta).toHaveClass("alert-success");
 
     const [url, options] = fetchMock.mock.calls[0];
-    expect(url).toBe("/api/comentario");
+    expect(url).toBe("/api/v1/comentario");
     expect(options.method).toBe("POST");
     expect(JSON.parse(options.body)).toEqual(datosValidos);
     const { correo, nombre, apellido, comentario } = campos();
