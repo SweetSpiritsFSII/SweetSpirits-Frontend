@@ -1,41 +1,45 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi, it, expect } from 'vitest';
+import { CarritoContext } from '../Tienda/Carrito/Carrito';
 import CatalogoProductos from '../Tienda/Productos/producto';
 
 it('muestra el catálogo de productos traído del servidor', async () => {
-  global.fetch = vi.fn().mockResolvedValueOnce({
-    json: async () => ({
-      productos: [
-        {
-          codigo: 'PR-54', 
-          nombre: 'Torta de milhojas',
-          descripcion: 'Clásica torta de milhojas con manjar',
-          categoria_nombre: 'Tortas',
-          stock: 20,
-          precio: 33500,
-          imagen_url: '',
-          en_oferta: 0,
-          porc_oferta: 0,
-        },
-        {
-          codigo: '<PR-2></PR-2>8', 
-          nombre: 'Panqueque de platáno',
-          descripcion: 'Delicioso panqueque sabor a plátano para 4 personas.',
-          categoria_nombre: 'Tortas',
-          stock: 12,
-          precio: 12500,
-          precio_final: 10625,
-          en_oferta: 1,
-          porc_oferta: 15,
-        },
-      ],
-    }),
-  });
+  const productos = [
+    {
+      codigo: 'PR-54',
+      nombre: 'Torta de milhojas',
+      stock: 20,
+      precio: 33500,
+      precioFinal: 33500,
+      imagenUrl: 'milhojas.png',
+      enOferta: false,
+      porcOferta: 0,
+    },
+    {
+      codigo: 'PR-28',
+      nombre: 'Panqueque de platáno',
+      stock: 12,
+      precio: 12500,
+      precioFinal: 10625,
+      imagenUrl: 'panqueque.png',
+      enOferta: true,
+      porcOferta: 15,
+    },
+  ];
+
+  global.fetch = vi.fn((url) =>
+    Promise.resolve({
+      ok: true,
+      json: async () => (url === '/api/v1/productos' ? productos : []),
+    })
+  );
 
   render(
     <MemoryRouter>
-      <CatalogoProductos />
+      <CarritoContext.Provider value={{ agregarProducto: vi.fn() }}>
+        <CatalogoProductos />
+      </CarritoContext.Provider>
     </MemoryRouter>
   );
 
@@ -48,7 +52,7 @@ it('muestra el catálogo de productos traído del servidor', async () => {
 
   expect(screen.getByText(`$${(33500).toLocaleString('es-CL')}`)).toBeInTheDocument();
   expect(screen.getByText(`$${(12500).toLocaleString('es-CL')}`)).toBeInTheDocument();
-  expect(screen.getByText(`$${(18800).toLocaleString('es-CL')}`)).toBeInTheDocument();
+  expect(screen.getByText(`$${(10625).toLocaleString('es-CL')}`)).toBeInTheDocument();
 
   expect(screen.getByText('Stock: 20')).toBeInTheDocument();
   expect(screen.getByText('Stock: 12')).toBeInTheDocument();

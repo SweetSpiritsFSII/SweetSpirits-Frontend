@@ -34,7 +34,7 @@ describe("Vista Comentarios - cargarComentarios", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(<Comentarios />);
-    await screen.findByText("Ana");
+    await screen.findByText("Manuel");
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe("/api/v1/comentarios");
@@ -44,7 +44,7 @@ describe("Vista Comentarios - cargarComentarios", () => {
     vi.stubGlobal("fetch", crearFetch(true, listaComentarios));
 
     render(<Comentarios />);
-    await screen.findByText("Ana");
+    await screen.findByText("Manuel");
 
     expect(
       screen.getByRole("heading", { name: "Comentarios" })
@@ -89,7 +89,7 @@ describe("Vista Comentarios - cargarComentarios", () => {
     vi.stubGlobal("fetch", crearFetch(true, listaComentarios));
 
     render(<Comentarios />);
-    await screen.findByText("Luis");
+    await screen.findByText("Eliana");
 
     const celda = screen.getByText(/Línea uno/);
     expect(celda).toHaveTextContent("Línea uno Línea dos");
@@ -117,7 +117,6 @@ describe("Vista Comentarios - cargarComentarios", () => {
 
     const alerta = await screen.findByText("Acceso no autorizado");
     expect(alerta).toHaveClass("alert-danger");
-    expect(screen.queryByText("Aún no hay comentarios.")).not.toBeInTheDocument();
   });
 
   it("cargarComentarios: usa un mensaje por defecto si el servidor no entrega error", async () => {

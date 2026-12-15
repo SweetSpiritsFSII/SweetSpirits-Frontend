@@ -25,7 +25,7 @@ describe("Vista Reportes - productos criticos", () => {
 
     render(<Reportes />);
 
-    expect(await screen.findByText("Torta Agotada")).toBeInTheDocument();
+    expect(await screen.findByText("Torta Agotado")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/productos");
     expect(screen.getByText("Torta Bajo")).toBeInTheDocument();
     expect(screen.getByText("Torta Limite")).toBeInTheDocument();

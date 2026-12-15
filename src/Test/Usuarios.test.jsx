@@ -16,8 +16,14 @@ vi.mock("react-router-dom", async () => {
   return { ...actual, useNavigate: () => navigateMock };
 });
 
+vi.mock("@react-oauth/google", () => ({ GoogleLogin: () => null }));
+
 const responder = (data, ok = true) =>
-  Promise.resolve({ ok, json: () => Promise.resolve(data) });
+  Promise.resolve({
+    ok,
+    json: () => Promise.resolve(data),
+    text: () => Promise.resolve(JSON.stringify(data)),
+  });
 
 beforeEach(() => {
   navigateMock.mockClear();
@@ -33,19 +39,17 @@ afterEach(() => {
 /*Vista Usuarios (usuarios.jsx) - funcion eliminarUsuario*/
 describe("Vista Usuarios - funcion eliminarUsuario", () => {
   const usuariosMock = [
-    {
-      id: 1,
-      rut: "12345678K",
-      nombre: "Ana",
-      apellido: "Pérez",
-      correo: "ana@duoc.cl",
-      telefono: "912345678",
-      region: "metropolitana",
-      comuna: "Santiago",
-      rol: "cliente",
+    { id: 1, 
+      rut: "12345678K", 
+      nombre: "Ana", 
+      apellido: "Pérez", 
+      correo: "ana@duoc.cl", 
+      telefono: "912345678", 
+      region: "metropolitana", 
+      comuna: "Santiago", 
+      rol: "cliente" 
     },
-    {
-      id: 2,
+    { id: 2,
       rut: "87654321K",
       nombre: "Luis",
       apellido: "Soto",
@@ -53,14 +57,14 @@ describe("Vista Usuarios - funcion eliminarUsuario", () => {
       telefono: "987654321",
       region: "valparaiso",
       comuna: "Viña del Mar",
-      rol: "admin",
+      rol: "admin" 
     },
   ];
 
-  const crearFetch = (respuestaDelete = { ok: true }) =>
+  const crearFetch = (respuestaDelete = {}, okDelete = true) =>
     vi.fn((url, options) => {
-      if (options?.method === "DELETE") return responder(respuestaDelete);
-      return responder({ ok: true, usuarios: usuariosMock });
+      if (options?.method === "DELETE") return responder(respuestaDelete, okDelete);
+      return responder(usuariosMock);
     });
 
   const renderizar = () =>
@@ -71,7 +75,7 @@ describe("Vista Usuarios - funcion eliminarUsuario", () => {
     );
 
   it("elimina al usuario de la tabla cuando se acepta el modal", async () => {
-    const fetchMock = crearFetch({ ok: true });
+    const fetchMock = crearFetch();
     vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();
 
@@ -82,9 +86,7 @@ describe("Vista Usuarios - funcion eliminarUsuario", () => {
     await user.click(screen.getByRole("button", { name: "Aceptar" }));
 
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith("/api/v1/usuarios/1", {
-        method: "DELETE",
-      });
+      expect(fetchMock).toHaveBeenCalledWith("/api/v1/usuarios/1", { method: "DELETE" });
       expect(screen.queryByText("Ana")).not.toBeInTheDocument();
     });
     expect(screen.getByText("Luis")).toBeInTheDocument();
@@ -106,10 +108,7 @@ describe("Vista Usuarios - funcion eliminarUsuario", () => {
   });
 
   it("muestra una alerta y mantiene al usuario si el servidor responde error", async () => {
-    vi.stubGlobal(
-      "fetch",
-      crearFetch({ ok: false, error: "No se puede eliminar" })
-    );
+    vi.stubGlobal("fetch", crearFetch({ error: "No se puede eliminar" }, false));
     const user = userEvent.setup();
 
     renderizar();
@@ -127,12 +126,10 @@ describe("Vista Usuarios - funcion eliminarUsuario", () => {
 
 /*Vista HistorialCompra (historialCompra.jsx) - calculo de cantidadProductos*/
 describe("Vista HistorialCompra - calculo de cantidad de productos", () => {
-  const crearFetch = (respuestaCompras) =>
+  const crearFetch = (compras, ok = true) =>
     vi.fn((url) => {
-      if (url === "/api/v1/usuarios/5") {
-        return responder({ ok: true, usuario: { id: 5, nombre: "Ana" } });
-      }
-      return responder(respuestaCompras);
+      if (url === "/api/v1/usuarios/5") return responder({ id: 5, nombre: "Ana" });
+      return responder(compras, ok);
     });
 
   const renderizar = () =>
@@ -145,20 +142,12 @@ describe("Vista HistorialCompra - calculo de cantidad de productos", () => {
     );
 
   it("suma las cantidades de los items de cada compra", async () => {
-    vi.stubGlobal(
-      "fetch",
-      crearFetch({
-        ok: true,
-        compras: [
-          {
-            id: 101,
-            fecha: "2026-03-15T12:00:00",
-            items: [{ cantidad: 2 }, { cantidad: 3 }],
-            total: 45990,
-          },
-        ],
-      })
-    );
+    vi.stubGlobal("fetch", crearFetch([
+      { id: 101, 
+        fecha: "2026-03-15T12:00:00", 
+        detalles: [{ cantidad: 2 }, { cantidad: 3 }], 
+        total: 45990 },
+    ]));
 
     renderizar();
 
@@ -168,13 +157,10 @@ describe("Vista HistorialCompra - calculo de cantidad de productos", () => {
   });
 
   it("usa 1 producto (singular) cuando la compra no trae items", async () => {
-    vi.stubGlobal(
-      "fetch",
-      crearFetch({
-        ok: true,
-        compras: [{ id: 102, fecha: "2026-04-01T12:00:00", total: 9990 }],
-      })
-    );
+    vi.stubGlobal("fetch", 
+      crearFetch([{ id: 102, 
+        fecha: "2026-04-01T12:00:00", 
+        total: 9990 }]));
 
     renderizar();
 
@@ -182,23 +168,19 @@ describe("Vista HistorialCompra - calculo de cantidad de productos", () => {
   });
 
   it("muestra el mensaje de sin compras cuando la lista está vacia", async () => {
-    vi.stubGlobal("fetch", crearFetch({ ok: true, compras: [] }));
+    vi.stubGlobal("fetch", crearFetch([]));
 
     renderizar();
 
-    expect(
-      await screen.findByText("El usuario no ha realizado compras.")
-    ).toBeInTheDocument();
+    expect(await screen.findByText("El usuario no ha realizado compras.")).toBeInTheDocument();
   });
 
   it("muestra error si el backend no entrega las compras", async () => {
-    vi.stubGlobal("fetch", crearFetch({ ok: false }));
+    vi.stubGlobal("fetch", crearFetch({}, false));
 
     renderizar();
 
-    expect(
-      await screen.findByText("No se pudieron obtener las compras del usuario.")
-    ).toBeInTheDocument();
+    expect(await screen.findByText("No se pudieron obtener las compras del usuario.")).toBeInTheDocument();
   });
 });
 
@@ -216,10 +198,10 @@ describe("Vista EditarUsuario - handleChange y handleSubmit", () => {
     comuna: "Santiago",
   };
 
-  const crearFetch = (respuestaPut = { ok: true }) =>
+  const crearFetch = (respuestaPut = {}, okPut = true) =>
     vi.fn((url, options) => {
-      if (options?.method === "PUT") return responder(respuestaPut);
-      return responder({ ok: true, usuario: usuarioMock });
+      if (options?.method === "PUT") return responder(respuestaPut, okPut);
+      return responder(usuarioMock);
     });
 
   const renderizar = () =>
@@ -245,7 +227,7 @@ describe("Vista EditarUsuario - handleChange y handleSubmit", () => {
   });
 
   it("handleSubmit: envia el PUT con los datos editados y vuelve a /usuarios", async () => {
-    const fetchMock = crearFetch({ ok: true });
+    const fetchMock = crearFetch();
     vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();
 
@@ -255,20 +237,17 @@ describe("Vista EditarUsuario - handleChange y handleSubmit", () => {
     await user.type(inputNombre, "Carla");
     await user.click(screen.getByRole("button", { name: "Actualizar" }));
 
-    await waitFor(() => {
-      expect(navigateMock).toHaveBeenCalledWith("/usuarios");
-    });
+    expect(await screen.findByText("Usuario actualizado con exito")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Aceptar" }));
+    expect(navigateMock).toHaveBeenCalledWith("/usuarios");
 
-    const llamadaPut = fetchMock.mock.calls.find(
-      ([, options]) => options?.method === "PUT"
-    );
-    expect(llamadaPut[0]).toBe("/api/usuarios/7");
+    const llamadaPut = fetchMock.mock.calls.find(([, options]) => options?.method === "PUT");
+    expect(llamadaPut[0]).toBe("/api/v1/usuarios/7");
     expect(JSON.parse(llamadaPut[1].body).nombre).toBe("Carla");
-    expect(window.alert).toHaveBeenCalledWith("Usuario actualizado con exito");
   });
 
   it("handleSubmit: muestra el error del servidor y no navega", async () => {
-    vi.stubGlobal("fetch", crearFetch({ ok: false, error: "RUT duplicado" }));
+    vi.stubGlobal("fetch", crearFetch({ error: "RUT duplicado" }, false));
     const user = userEvent.setup();
 
     renderizar();
@@ -286,8 +265,7 @@ describe("Vista Login - función handleSubmit", () => {
 
   const completarFormulario = async (user, correo, contrasena) => {
     if (correo) await user.type(screen.getByLabelText("Correo"), correo);
-    if (contrasena)
-      await user.type(screen.getByLabelText("Contraseña"), contrasena);
+    if (contrasena) await user.type(screen.getByLabelText("Contraseña"), contrasena);
     await user.click(screen.getByRole("button", { name: "Iniciar Sesion" }));
   };
 
@@ -299,15 +277,19 @@ describe("Vista Login - función handleSubmit", () => {
     render(<Login />);
     await completarFormulario(user, "", "");
 
-    expect(
-      await screen.findByText("Todos los campos son obligatorios")
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Todos los campos son obligatorios")).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("redirige a /dashboard y guarda la sesion si el usuario es admin", async () => {
-    const usuario = { correo: "admin@duoc.cl", rol: "admin" };
-    vi.stubGlobal("fetch", crearFetch(true, { ok: true, usuario }));
+    const usuario = {
+      nombre: "Admin",
+      apellido: "Prueba",
+      correo: "admin@duoc.cl",
+      rol: "admin",
+      token: "token-de-prueba",
+    };
+    vi.stubGlobal("fetch", crearFetch(true, usuario));
     const user = userEvent.setup();
 
     render(<Login />);
@@ -317,6 +299,26 @@ describe("Vista Login - función handleSubmit", () => {
       expect(navigateMock).toHaveBeenCalledWith("/dashboard");
     });
     expect(JSON.parse(localStorage.getItem("usuario"))).toEqual(usuario);
+    expect(localStorage.getItem("token")).toBe("token-de-prueba");
+  });
+
+  it("redirige a /home si el usuario es cliente", async () => {
+    const usuario = {
+      nombre: "Ana",
+      apellido: "Pérez",
+      correo: "ana@gmail.com",
+      rol: "cliente",
+      token: "token-de-prueba",
+    };
+    vi.stubGlobal("fetch", crearFetch(true, usuario));
+    const user = userEvent.setup();
+
+    render(<Login />);
+    await completarFormulario(user, "ana@gmail.com", "1234");
+
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith("/home");
+    });
   });
 
   it("redirige a /home si el usuario es cliente", async () => {
@@ -332,11 +334,10 @@ describe("Vista Login - función handleSubmit", () => {
     });
   });
 
-  it("muestra el error del servidor si las credenciales son invvlidas", async () => {
-    vi.stubGlobal(
-      "fetch",
-      crearFetch(false, { ok: false, error: "Credenciales invalidas" })
-    );
+  it("muestra el error del servidor si las credenciales son invalidas", async () => {
+    vi.stubGlobal("fetch", 
+      crearFetch(false, 
+        { ok: false, error: "Credenciales invalidas" }));
     const user = userEvent.setup();
 
     render(<Login />);
@@ -360,10 +361,7 @@ describe("Vista Registro - funcion registro (envio del formulario)", () => {
     await user.type(screen.getByPlaceholderText("Nombre"), "Ana");
     await user.type(screen.getByPlaceholderText("Apellido"), "Pérez");
     await user.type(screen.getByPlaceholderText("RUT 12345678K"), "12345678K");
-    await user.type(
-      screen.getByPlaceholderText("Correo Electronico"),
-      "ana@duoc.cl"
-    );
+    await user.type(screen.getByPlaceholderText("Correo Electronico"), "ana@duoc.cl");
     await user.type(screen.getByPlaceholderText("Contraseña"), "1234");
     await user.type(screen.getByPlaceholderText("Confirmar Contraseña"), "1234");
     await user.type(screen.getByPlaceholderText("Telefono"), "912345678");
@@ -380,12 +378,12 @@ describe("Vista Registro - funcion registro (envio del formulario)", () => {
     await completarFormulario(user);
     await user.click(screen.getByRole("button", { name: "Registrarse" }));
 
-    await waitFor(() => {
-      expect(navigateMock).toHaveBeenCalledWith("/login");
-    });
+    expect(await screen.findByText("Usuario registrado")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Aceptar" }));
+    expect(navigateMock).toHaveBeenCalledWith("/login");
 
     const [url, options] = fetchMock.mock.calls[0];
-    expect(url).toBe("/api/registro");
+    expect(url).toBe("/api/v1/usuarios");
     expect(options.method).toBe("POST");
     expect(JSON.parse(options.body)).toMatchObject({
       nombre: "Ana",
@@ -395,7 +393,6 @@ describe("Vista Registro - funcion registro (envio del formulario)", () => {
       region: "metropolitana",
       comuna: "Santiago",
     });
-    expect(window.alert).toHaveBeenCalledWith("Usuario registrado");
   });
 
   it("muestra el error del servidor y no redirige", async () => {
@@ -406,9 +403,7 @@ describe("Vista Registro - funcion registro (envio del formulario)", () => {
     await completarFormulario(user);
     await user.click(screen.getByRole("button", { name: "Registrarse" }));
 
-    await waitFor(() => {
-      expect(window.alert).toHaveBeenCalledWith("El correo ya existe");
-    });
+    expect(await screen.findByText("El correo ya existe")).toBeInTheDocument();
     expect(navigateMock).not.toHaveBeenCalled();
   });
 

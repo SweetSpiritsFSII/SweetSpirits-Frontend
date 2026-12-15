@@ -13,15 +13,15 @@ describe("Vista Nosotros - renderizado de las historias (historias.map)", () => 
 
     expect(screen.getByText("01 / NUESTRA HISTORIA")).toBeInTheDocument();
     expect(screen.getByText("02 / NUESTRA PASIÓN")).toBeInTheDocument();
-    expect(screen.getByText("03 / NUESTRA IDENTIDAD")).toBeInTheDocument();
+    expect(screen.getByText("03 / NUESTRA VARIEDAD")).toBeInTheDocument();
 
     const titulos = screen
       .getAllByRole("heading", { level: 3 })
       .map((titulo) => titulo.textContent);
     expect(titulos).toEqual([
-      "Todo comienza con una canción.",
-      "El encanto de lo analógico.",
-      "Un ritmo diferente.",
+      "Todo comienza con un antojo.",
+      "Hecho a mano, con cariño.",
+      "Un dulce para cada persona.",
     ]);
 
     const tarjetas = screen.getAllByRole("article");

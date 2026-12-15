@@ -18,7 +18,7 @@ it('Historial de órdenes desde el servidor', async () => {
               apellido: 'Pérez',
               correo: 'ana@correo.cl',
               total: 15000,
-              usuario_id: 7,
+              usuarioId: 7,
             },
           ],
         }),
@@ -41,7 +41,7 @@ it('Historial de órdenes desde el servidor', async () => {
   expect(screen.getByText('Ordenes')).toBeInTheDocument();
   expect(await screen.findByText('#1')).toBeInTheDocument();
   expect(screen.getByText('Ana Pérez')).toBeInTheDocument();
-  expect(screen.getByText('$15000')).toBeInTheDocument();
+  expect(screen.getByText('$15.000')).toBeInTheDocument();
   expect(
     screen.getByRole('button', { name: /Descargar Boleta/i })
   ).toBeInTheDocument();

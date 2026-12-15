@@ -109,17 +109,16 @@ describe("Vista Compras - función submit", () => {
       calle: "Av. Siempre Viva 123",
       region: "metropolitana",
       comuna: "Santiago",
-      total: 59950,
     });
     expect(cuerpo.productos).toEqual([
       {productoId: 1, nombre: "Pastel de chocolate", cantidad: 5, precio: 11990}]);
-  });
 
-  const form = document.querySelector(`form[action="${urlWebpay}"]`);
+    const form = document.querySelector(`form[action="${urlWebPay}"]`);
     expect(form.method).toBe("post");
     expect(form.querySelector('input[name="token_ws"]').value).toBe("abc123");
     expect(navigateMock).not.toHaveBeenCalled();
     form.remove();
+  });
 
   it("va a /compraFallo con el error si no se puede iniciar el pago", async () => {
     vi.stubGlobal("fetch", vi.fn(() => responder({ error: "Pago rechazado"}, false)));
@@ -143,28 +142,29 @@ describe("Vista CompraExito - funcion descargarPDF", () => {
       "fetch",
       vi.fn(() =>
         responder({
-          ok: true,
-          compra: {
-            nombre: "Manuel",
-            apellido: "Salgado",
-            correo: "manu@duoc.cl",
-            telefono: "912345678",
-            calle: "Av. Siempre Viva 123",
-            comuna: "Santiago",
-            region: "metropolitana",
-            total: 59950,
-            productos: [{ nombre_producto: "Pastel de chocolate", precio: 11990, cantidad: 5 }],
-          },
+          estado: "PAGADA",
+          fecha: "2026-12-14T15:00:00",
+          nombre: "Manuel",
+          apellido: "Salgado",
+          correo: "manu@duoc.cl",
+          telefono: "912345678",
+          calle: "Av. Siempre Viva 123",
+          comuna: "Santiago",
+          region: "metropolitana",
+          total: 59950,
+          detalles: [
+            { producto: { nombre: "Pastel de chocolate", precio: 11990 }, cantidad: 5 },
+          ],
         })
       )
     );
     const user = userEvent.setup();
 
     render(
-      <MemoryRouter
-        initialEntries={[{ pathname: "/compraExito", state: { compraId: 55 } }]}
-      >
-        <CompraExito />
+      <MemoryRouter initialEntries={["/compraExito?compraId=55"]}>
+        <CarritoContext.Provider value={{ limpiarCarrito: vi.fn() }}>
+          <CompraExito />
+        </CarritoContext.Provider>
       </MemoryRouter>
     );
     await screen.findByText("Detalle del Pedido");

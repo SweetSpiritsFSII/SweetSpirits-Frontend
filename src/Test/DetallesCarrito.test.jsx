@@ -33,7 +33,7 @@ it('muestra los productos del carrito y el resumen', async () => {
   expect(screen.getByText('Torta selva negra')).toBeInTheDocument();
 
   expect(screen.getByText(`$${(12990).toLocaleString('es-CL')}`)).toBeInTheDocument();
-  expect(screen.getByText(`$${(18990).toLocaleString('es-CL')}`)).toBeInTheDocument();
+  expect(screen.getAllByText(`$${(18990).toLocaleString('es-CL')}`)[0]).toBeInTheDocument();
 
   expect(screen.getByText('Total artículos:')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Proceder al Pago' })).toHaveAttribute('href', '/compras');

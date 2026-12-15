@@ -48,7 +48,7 @@ describe("Vista Dashboard - carga del total de usuarios y tarjetas", () => {
     renderizar();
 
     await waitFor(() => expect(json).toHaveBeenCalled());
-    expect(screen.getAllByText("0")).toHaveLength(2);
+    expect(screen.getAllByText("0")).toHaveLength(1);
   });
 
   it("registra el error y mantiene las metricas en 0 si falla la conexión", async () => {
@@ -85,6 +85,7 @@ describe("Vista Dashboard - carga del total de usuarios y tarjetas", () => {
       "/reportes",
       "/perfil",
       "/home",
+      "/comentarios"
     ]);
   });
 });

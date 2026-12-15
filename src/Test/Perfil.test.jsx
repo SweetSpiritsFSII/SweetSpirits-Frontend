@@ -13,8 +13,8 @@ vi.mock("react-router-dom", async () => {
   return { ...actual, useNavigate: () => navigateMock };
 });
 
-const responder = (data) =>
-  Promise.resolve({ json: () => Promise.resolve(data) });
+const responder = (data, ok = true) =>
+  Promise.resolve({ ok, json: () => Promise.resolve(data) });
 
 beforeEach(() => {
   navigateMock.mockClear();
@@ -48,13 +48,13 @@ describe("Vista Perfil - funcion cargarPerfil", () => {
 
   it("carga los datos del usuario guardado en localStorage y los muestra", async () => {
     localStorage.setItem("usuario", JSON.stringify({ id: 3 }));
-    const fetchMock = vi.fn(() => responder({ ok: true, usuario: usuarioMock }));
+    const fetchMock = vi.fn(() => responder(usuarioMock));
     vi.stubGlobal("fetch", fetchMock);
 
     renderizar();
 
     expect(await screen.findByText("Ana")).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith("/api/usuarios/3");
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/usuarios/3");
     expect(screen.getByText("Pérez")).toBeInTheDocument();
     expect(screen.getByText("ana@duoc.cl")).toBeInTheDocument();
     expect(screen.getByText("12345678K")).toBeInTheDocument();
@@ -86,7 +86,7 @@ describe("Vista Perfil - funcion cargarPerfil", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => responder({ ok: false, error: "Usuario no encontrado" }))
+      vi.fn(() => responder({ error: "Usuario no encontrado" }, false))
     );
 
     renderizar();
@@ -169,7 +169,7 @@ describe("Vista CambiarPsswd - handleChange y handleCambiarClave", () => {
     ).toBeInTheDocument();
 
     const [url, options] = fetchMock.mock.calls[0];
-    expect(url).toBe("/api/v1/usuarios/9/cambiar-clave");
+    expect(url).toBe("/api/v1/usuarios/9/clave");
     expect(options.method).toBe("PUT");
     expect(JSON.parse(options.body)).toEqual({
       contrasenaActual: "vieja123",
@@ -188,7 +188,7 @@ describe("Vista CambiarPsswd - handleChange y handleCambiarClave", () => {
   it("muestra el error del servidor y no redirige", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => responder({ ok: false, error: "Contraseña actual incorrecta" }))
+      vi.fn(() => responder({ ok: false, error: "Contraseña actual incorrecta" }, false))
     );
     const user = userEvent.setup();
 
