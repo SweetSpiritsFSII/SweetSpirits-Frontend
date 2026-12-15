@@ -14,10 +14,12 @@ const datosValidos = {
 };
 
 const campos = () => ({
-  correo: screen.getByPlaceholderText("Correo Electronico"),
+  correo: screen.getByPlaceholderText("Correo electrónico"),
   nombre: screen.getByPlaceholderText("Nombre"),
   apellido: screen.getByPlaceholderText("Apellido"),
-  comentario: screen.getByPlaceholderText("Contenido"),
+  comentario: screen.getByPlaceholderText(
+    "Pedidos, tortas por encargo, sugerencias o cualquier receta que quieras compartir..."
+  ),
 });
 
 const completarFormulario = async (user) => {
@@ -29,7 +31,9 @@ const completarFormulario = async (user) => {
 };
 
 const enviar = (user) =>
-  user.click(screen.getByRole("button", { name: "Enviar Mensaje" }));
+  user.click(
+    screen.getByRole("button", { name: /Enviar mensaje mágico/i })
+  );
 
 //funcion handleChange y handleSubmit
 describe("Vista Contacto - handleChange y handleSubmit", () => {
@@ -61,35 +65,38 @@ describe("Vista Contacto - handleChange y handleSubmit", () => {
     await enviar(user);
 
     const alerta = await screen.findByRole("alert");
-    expect(alerta).toHaveTextContent("Comentario enviado con exito");
+    expect(alerta).toHaveTextContent("¡Tu mensaje llego a la pasteleria! Te responderemos pronto 🍓");
     expect(alerta).toHaveClass("alert-success");
 
     const [url, options] = fetchMock.mock.calls[0];
-    expect(url).toBe("/api/comentario");
+
+    expect(url).toBe("/api/v1/comentarios");
     expect(options.method).toBe("POST");
     expect(JSON.parse(options.body)).toEqual(datosValidos);
+
     const { correo, nombre, apellido, comentario } = campos();
+
     expect(correo).toHaveValue("");
     expect(nombre).toHaveValue("");
     expect(apellido).toHaveValue("");
     expect(comentario).toHaveValue("");
   });
 
-  it("handleSubmit: muestra el mensaje que entrega el servidor cuando viene en la respuesta", async () => {
-    vi.stubGlobal(
-      "fetch",
-      crearFetch(true, { ok: true, mensaje: "Gracias por escribirnos" })
-    );
-    const user = userEvent.setup();
+  it("handleSubmit: muestra el mensaje de éxito cuando el servidor responde correctamente", async () => {
+  vi.stubGlobal(
+    "fetch",
+    crearFetch(true, { ok: true, mensaje: "Gracias por escribirnos" })
+  );
+  const user = userEvent.setup();
 
-    render(<Contacto />);
-    await completarFormulario(user);
-    await enviar(user);
+  render(<Contacto />);
+  await completarFormulario(user);
+  await enviar(user);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Gracias por escribirnos"
-    );
-  });
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "¡Tu mensaje llego a la pasteleria! Te responderemos pronto 🍓"
+  );
+});
 
   it("handleSubmit: muestra el error del servidor y conserva lo escrito", async () => {
     vi.stubGlobal(
@@ -121,7 +128,7 @@ describe("Vista Contacto - handleChange y handleSubmit", () => {
     await enviar(user);
 
     const alerta = await screen.findByRole("alert");
-    expect(alerta).toHaveTextContent("Error el mensaje no pude ser enviado");
+    expect(alerta).toHaveTextContent("Oh no, el mensaje no pudo ser enviado. Intentalo de nuevo.");
     expect(alerta).toHaveClass("alert-danger");
   });
 

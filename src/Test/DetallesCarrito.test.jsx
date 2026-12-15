@@ -11,13 +11,13 @@ it('muestra los productos del carrito y el resumen', async () => {
 
   const valorContexto = {
     carrito: [
-      { id: 1, nombre: 'Billie Jean', precio: 25000, cantidad: 2, imagen: 'mj.png' },
-      { id: 2, nombre: 'Smooth Criminal', precio: 27500, cantidad: 3, imagen: 'exito.png' },
+      { id: 1, nombre: 'Torta de piña', precio: 12990, cantidad: 2, imagen: 'pina_torta.png' },
+      { id: 2, nombre: 'Torta selva negra', precio: 18990, cantidad: 1, imagen: 'selva_negra_torta.png' },
     ],
     eliminarProducto,
     limpiarCarrito,
-    totalProductos: 5,
-    costoTotal: 132500,
+    totalProductos: 3,
+    costoTotal: 44970,
   };
 
   render(
@@ -29,11 +29,11 @@ it('muestra los productos del carrito y el resumen', async () => {
   );
 
   expect(screen.getByText('Carrito de Compras')).toBeInTheDocument();
-  expect(screen.getByText('Billie Jean')).toBeInTheDocument();
-  expect(screen.getByText('Smooth Criminal')).toBeInTheDocument();
+  expect(screen.getByText('Torta de piña')).toBeInTheDocument();
+  expect(screen.getByText('Torta selva negra')).toBeInTheDocument();
 
-  expect(screen.getByText(`$${(25000).toLocaleString('es-CL')}`)).toBeInTheDocument();
-  expect(screen.getByText(`$${(27500).toLocaleString('es-CL')}`)).toBeInTheDocument();
+  expect(screen.getByText(`$${(12990).toLocaleString('es-CL')}`)).toBeInTheDocument();
+  expect(screen.getAllByText(`$${(18990).toLocaleString('es-CL')}`)[0]).toBeInTheDocument();
 
   expect(screen.getByText('Total artículos:')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Proceder al Pago' })).toHaveAttribute('href', '/compras');

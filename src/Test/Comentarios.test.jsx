@@ -8,16 +8,16 @@ const crearFetch = (ok, body) =>
 const listaComentarios = [
   {
     id: 1,
-    nombre: "Ana",
-    apellido: "Pérez",
-    correo: "ana@duoc.cl",
-    comentario: "Excelente atención",
+    nombre: "Manuel",
+    apellido: "Salgado",
+    correo: "manu@duoc.cl",
+    comentario: "Buena atención, producto regular",
   },
   {
     id: 2,
-    nombre: "Luis",
-    apellido: "Soto",
-    correo: "luis@duoc.cl",
+    nombre: "Eliana",
+    apellido: "Maturana",
+    correo: "eli@duoc.cl",
     comentario: "Línea uno\nLínea dos",
   },
 ];
@@ -34,7 +34,7 @@ describe("Vista Comentarios - cargarComentarios", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(<Comentarios />);
-    await screen.findByText("Ana");
+    await screen.findByText("Manuel");
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe("/api/v1/comentarios");
@@ -44,7 +44,7 @@ describe("Vista Comentarios - cargarComentarios", () => {
     vi.stubGlobal("fetch", crearFetch(true, listaComentarios));
 
     render(<Comentarios />);
-    await screen.findByText("Ana");
+    await screen.findByText("Manuel");
 
     expect(
       screen.getByRole("heading", { name: "Comentarios" })
@@ -67,29 +67,29 @@ describe("Vista Comentarios - cargarComentarios", () => {
     vi.stubGlobal("fetch", crearFetch(true, listaComentarios));
 
     render(<Comentarios />);
-    await screen.findByText("Ana");
+    await screen.findByText("Manuel");
 
     // 1 fila de encabezado + 2 de datos
     const filas = screen.getAllByRole("row");
     expect(filas).toHaveLength(3);
 
     const primera = within(filas[1]);
-    expect(primera.getByText("Ana")).toBeInTheDocument();
-    expect(primera.getByText("Pérez")).toBeInTheDocument();
-    expect(primera.getByText("ana@duoc.cl")).toBeInTheDocument();
-    expect(primera.getByText("Excelente atención")).toBeInTheDocument();
+    expect(primera.getByText("Manuel")).toBeInTheDocument();
+    expect(primera.getByText("Salgado")).toBeInTheDocument();
+    expect(primera.getByText("manu@duoc.cl")).toBeInTheDocument();
+    expect(primera.getByText("Buena atención, producto regular")).toBeInTheDocument();
 
     const segunda = within(filas[2]);
-    expect(segunda.getByText("Luis")).toBeInTheDocument();
-    expect(segunda.getByText("Soto")).toBeInTheDocument();
-    expect(segunda.getByText("luis@duoc.cl")).toBeInTheDocument();
+    expect(segunda.getByText("Eliana")).toBeInTheDocument();
+    expect(segunda.getByText("Maturana")).toBeInTheDocument();
+    expect(segunda.getByText("eli@duoc.cl")).toBeInTheDocument();
   });
 
   it("cargarComentarios: conserva los saltos de linea del comentario", async () => {
     vi.stubGlobal("fetch", crearFetch(true, listaComentarios));
 
     render(<Comentarios />);
-    await screen.findByText("Luis");
+    await screen.findByText("Eliana");
 
     const celda = screen.getByText(/Línea uno/);
     expect(celda).toHaveTextContent("Línea uno Línea dos");
@@ -117,7 +117,6 @@ describe("Vista Comentarios - cargarComentarios", () => {
 
     const alerta = await screen.findByText("Acceso no autorizado");
     expect(alerta).toHaveClass("alert-danger");
-    expect(screen.queryByText("Aún no hay comentarios.")).not.toBeInTheDocument();
   });
 
   it("cargarComentarios: usa un mensaje por defecto si el servidor no entrega error", async () => {

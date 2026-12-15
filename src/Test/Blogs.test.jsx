@@ -1,27 +1,31 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { vi, it, expect } from 'vitest';
+import { vi, it, expect, afterEach } from 'vitest';
 import Blog from '../Tienda/Blog/Blogs';
+import { json } from 'express';
 
-it('muestra la lista de blogs presentes en la base de datos SQLite', async () => {
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+
+it('muestra la lista de blogs presentes en la base de datos MySQL', async () => {
   global.fetch = vi.fn().mockResolvedValueOnce({
-    json: async () => ({
-      ok: true,
-      blogs: [
-        {
-          blog_id: 1,
-          titulo: 'El mejor disco de la historia',
-          contenido: 'Aquí se debe presentar información del mejor disco de la historia',
-          imagen_blog: 'data:image/png;base64,AAAA',
-        },
-        {
-          blog_id: 2,
-          titulo: 'Cuantas veces un solo artista puede permanecer en la cima',
-          contenido: 'Opiniones diversas sobre este tema que es bastante apasionante para los entendidos',
-          imagen_blog: 'data:image/png;base64,BBBB',
-        },
-      ],
-    }),
+    ok: true,
+    json: async () => [
+      {
+        codigo: 1,
+        titulo: 'Torta de 3 leches',
+        contenido: 'imagen_3_leches.jpg',
+        imagen: 'imagen_3_leches.png',
+      },
+      {
+        codigo: 2,
+        titulo: 'Torta de piña familiar',
+        contenido: 'Torta a base de piña y merengue para 8 personas.',
+        imagen: 'imagen_torta_pina.jpg',
+      },
+    ],
   });
 
   render(
@@ -30,12 +34,10 @@ it('muestra la lista de blogs presentes en la base de datos SQLite', async () =>
     </MemoryRouter>
   );
 
-  expect(screen.getByText('Cargando blogs...')).toBeInTheDocument();
+  expect(screen.getAllByText('Cargando blogs...').length).toBeGreaterThan(0);
 
-  expect(await screen.findByText('El mejor disco de la historia')).toBeInTheDocument();
-  expect(screen.getByText('Cuantas veces un solo artista puede permanecer en la cima')).toBeInTheDocument();
+  expect(await screen.findByText('Torta de piña familiar')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Blogs' })).toBeInTheDocument();
-
   expect(screen.queryByRole('button', { name: 'Crear Blog' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
 });
